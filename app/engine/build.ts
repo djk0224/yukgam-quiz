@@ -1,6 +1,6 @@
 // AI 여섯 개의 답을 퀴즈 하나로 바꾼다: 이름 합치기 → 걸러 내기 → 거품 고르기 → 이상한 점 찾기
 import { readFileSync } from 'node:fs';
-import { ai, norm, type Answer } from '../lib/rules.ts';
+import { ai, common, norm, type Answer } from '../lib/rules.ts';
 import type { Raw } from './genrank.ts';
 
 type Names = Record<string, Record<string, string[]>>;
@@ -46,7 +46,7 @@ export function build(raws: Raw[], cat: string, known: Map<string, string[]> = n
   }
   if (seen.size < 6) issues.push(`답한 AI가 ${seen.size}개뿐`);
 
-  const list = [...items].map(([name, v]): Answer => [name, v.by.size, [...v.also].filter((a) => a && a !== norm(name))]).sort((a, b) => b[1] - a[1]);
+  const list = [...items].map(([name, v]): Answer => [name, v.by.size, [...v.also].filter((a) => a && a !== norm(name) && !common(a, raws[0].question))]).sort((a, b) => b[1] - a[1]);
   // 거품은 AI 두 개 이상이 말한 답. 12개를 넘으면 세 개 이상, 그래도 많으면 네 개 이상이 말한 답만
   const size = (n: number) => list.filter((a) => a[1] >= n).length;
   let floor = size(2) > 12 ? 3 : 2;

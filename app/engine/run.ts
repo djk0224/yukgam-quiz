@@ -79,6 +79,10 @@ async function discover(want: number): Promise<[string, string][]> {
   return out;
 }
 
+/** AI 여섯 개의 이번 주 답이 다 모였는지 */
+const full = async (slug: string, week: string) => { const raws = await load(slug); return raws[0]?.week === week && new Set(raws.map((r) => ai(r.model))).size === 6; };
+const LATE = '이번 주 답이 아직 다 모이지 않았어요. 다음에 이어서 해요';
+
 async function weekly() {
   let budget = opt('budget', 90);
   const fresh = opt('new', 5), week = await api.latestWeek();
@@ -90,28 +94,38 @@ async function weekly() {
   // 새 주가 나왔고 이번 주에 새 퀴즈를 아직 안 올렸을 때만 새 퀴즈를 더한다
   const mark = await one<{ names: string }>("select names from alias where entity='week'"), had = mark ? JSON.parse(mark.names) : { week: '', n: 0 };
   let need = had.week === week ? fresh - had.n : fresh;
+  const note = () => run("insert or replace into alias values('week',?)", [JSON.stringify({ week, n: fresh - Math.max(0, need) })]);
   const seen = new Set((await all<{ slug: string }>('select slug from quiz')).map((r) => r.slug));
   let wait = QUEUE.filter(([s]) => !seen.has(s));
   const reserve = need > 0 ? Math.min(budget, need * 2 + 4) : 0;
   // 오래된 것부터 한도 안에서 갱신한다. 남은 것은 다음 날 이어서 한다
   const stale = await all<Quiz>("select * from quiz where state='live' and checked<? order by checked, pos desc limit ?", [week, Math.max(0, budget - reserve)]);
   await fetchAll(stale.map((q) => q.slug));
+  // 절반도 안 모였으면 GenRank가 아직 정리하는 중이다. 확인했다고 적지 않아야 다음에 다시 받는다
+  let ready = 0;
+  for (const q of stale) if (await full(q.slug, week)) ready++;
+  if (stale.length && ready * 2 < stale.length) { console.log(LATE); return; }
   for (const q of stale) { await make(q.slug, q.cat, { ask: true }); await run('update quiz set checked=? where slug=?', [week, q.slug]); }
-  while (need > 0 && budget > 0) {
+  // 하루에 살펴보는 새 질문은 24개까지만
+  for (let look = 0; need > 0 && budget > 0 && look < 24; ) {
     if (!wait.length) { if (budget < 12) break; wait = await discover(12); budget -= FIELDS.length; if (!wait.length) break; }
     const part = wait.splice(0, Math.min(need + 1, budget)), missing: string[] = [];
     for (const [s] of part) if ((await load(s))[0]?.week !== week) missing.push(s);
     await fetchAll(missing);
+    look += part.length;
+    let some = false;
+    for (const [s] of part) some ||= await full(s, week);
+    if (!some && part.length > 1) { console.log(LATE); break; }
     for (const [s, c] of part) {
       if (need <= 0) break;
       const got = (await load(s))[0];
       // GenRank가 더 재지 않는 질문은 올리지 않는다
       if (got?.week !== week) { await run("insert or ignore into quiz(slug,question,title,cat,state,pos,week,checked) values(?,?,?,?,'off',0,?,?)", [s, got?.question ?? '', '', c, got?.week ?? '', week]); continue; }
-      if ((await make(s, c, { pos: await top(), ask: true })) === 'live') need--;
+      if ((await make(s, c, { pos: await top(), ask: true })) === 'live') { need--; await note(); }
       await run('update quiz set checked=? where slug=?', [week, s]);
     }
   }
-  await run("insert or replace into alias values('week',?)", [JSON.stringify({ week, n: fresh - Math.max(0, need) })]);
+  await note();
   const old = (await one<{ n: number }>("select count(*) n from quiz where state='live' and checked<?", [week]))!.n;
   console.log(`이번 주 새 퀴즈 ${fresh - Math.max(0, need)}개, 아직 확인하지 못한 퀴즈 ${old}개`);
 }

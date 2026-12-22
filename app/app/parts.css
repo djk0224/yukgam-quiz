@@ -90,3 +90,5 @@ a.nextq,a.nextq:hover{color:#ffffff}
 @media (max-width:400px){.lives{font-size:0}.left{gap:12px}.say{margin-right:8px}}
 /* 더 좁으면 안내를 윗줄에 따로 둔다. 키보드가 올라온 낮은 화면(.short)에서는 거품 자리를 지키려고 그대로 둔다 */
 @media (max-width:350px){.sheet:not(.short) .sayside{flex:1 0 100%;text-align:center}.sheet:not(.short) .say{margin-right:0}.sheet:not(.short) .left{margin:0 auto}}
+/* 휴대폰을 눕혀 화면이 낮을 때는 결과 판이 답을 가리지 않게 자리를 넓히고, 아래로 내려 보게 한다 */
+.short:has(.result) .wall{flex:none;height:300px}

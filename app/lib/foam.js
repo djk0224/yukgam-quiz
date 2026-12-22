@@ -9,6 +9,8 @@ export class Foam {
     this.ptr = { x: -9999, y: -9999, vx: 0, vy: 0 }; this.J = { x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0 };
     this.cv = document.createElement('canvas'); this.cv.className = 'foam'; this.cv.setAttribute('aria-hidden', 'true');
     this.begin();
+    this.cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
+    this.cv.addEventListener('webglcontextrestored', () => { this.lost = false; this.begin(); });
     this.onMove = (e) => this.poke(e, false);
     this.onDown = (e) => this.poke(e, true);
     this.onGone = () => { this.ptr.x = -9999; };
@@ -43,6 +45,7 @@ export class Foam {
   stop() {
     this.cv.remove();
     cancelAnimationFrame(this.raf);
+    if (this.gl) this.gl.getExtension('WEBGL_lose_context')?.loseContext();
     if (this.ro) this.ro.disconnect();
     window.removeEventListener('resize', this.onView);
     if (window.visualViewport) { window.visualViewport.removeEventListener('resize', this.onView); window.visualViewport.removeEventListener('scroll', this.onView); }
@@ -365,7 +368,7 @@ al*=k;gl_FragColor=vec4(c*al,al);}`;
     this.gl = gl; this.u = {}; ['V', 'T', 'J'].forEach((n) => { this.u[n] = gl.getUniformLocation(P, n); });
   }
   draw(t) {
-    if (!this.W || !this.F) return;
+    if (!this.W || !this.F || this.lost) return;
     const ease = (g) => { if (g <= 0) return 0; const u = 1 - g; return 1 - u * u * u + Math.sin(g * 3.14) * 0.12; };
     const L = [];
     for (const b of this.B) { const g = ease(b.g); if (g > 0.02) L.push([b.x, b.y, Math.max(b.hh * g, b.hw * g) * (1 + b.wob * 0.6), b.hh * g * (1 - b.wob), b.a, b.s, b.k, 1]); }

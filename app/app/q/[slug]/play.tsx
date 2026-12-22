@@ -25,8 +25,8 @@ export function Play({ quiz: q, order }: { quiz: Quiz; order: { slug: string; ti
     const r = read(); setSolved(r.solved);
     const id = r.plays[q.slug];
     if (!id) { setReady(true); return; }
-    ask({ do: 'resume', play: id }).then((x) => { setV(x); }, () => write((r) => { delete r.plays[q.slug]; })).finally(() => setReady(true));
-  }, [q.slug]);
+    ask({ do: 'resume', play: id, edition: q.edition }).then((x) => { setV(x); }, () => write((r) => { delete r.plays[q.slug]; })).finally(() => setReady(true));
+  }, [q.slug, q.edition]);
   useEffect(() => { if (!ready) return; const f = (foam.current = new Foam(wall.current!, false)); return () => f.stop(); }, [ready]);
   useLayoutEffect(() => { if (foam.current) { foam.current.people = !!v?.people; foam.current.sync(text, tries.length); } });
 
@@ -37,7 +37,7 @@ export function Play({ quiz: q, order }: { quiz: Quiz; order: { slug: string; ti
   }, [q.slug, size]);
   const pen = useRef<HTMLInputElement>(null), typing = useRef(false);
   const send = async (body: Pick<Ask, 'do' | 'text'>) => {
-    if (wait.current) return;
+    if (wait.current || !ready) return;
     wait.current = true;
     // 응답을 기다리는 동안 다음 답을 적어도 지워지지 않게, 적은 칸은 보내자마자 비운다
     if (body.text) setText('');

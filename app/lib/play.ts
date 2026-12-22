@@ -1,6 +1,6 @@
 import 'server-only';
 import { all, one, run } from './db';
-import { hint, match, norm, width, words, type Answer } from './rules';
+import { hint, match, norm, VAGUE, width, words, type Answer } from './rules';
 
 export type Card = { slug: string; title: string; cat: string; size: number; players: number; week: string };
 /** 문제 화면에 보내는 것. 답은 없고 거품 크기를 정할 수만 있다 */
@@ -59,8 +59,8 @@ async function view(p: PlayRow, list: Answer[], message = ''): Promise<View> {
 }
 
 const lists = async (edition: number) => {
-  const e = await one<{ slug: string; answers: string; extras: string }>('select * from edition where id=?', [edition]);
-  return e && { slug: e.slug, answers: JSON.parse(e.answers) as Answer[], extras: JSON.parse(e.extras) as Answer[] };
+  const e = await one<{ slug: string; question: string; answers: string; extras: string }>('select e.*, q.question from edition e join quiz q on q.slug=e.slug where e.id=?', [edition]);
+  return e && { slug: e.slug, question: e.question, answers: JSON.parse(e.answers) as Answer[], extras: JSON.parse(e.extras) as Answer[] };
 };
 
 export type Ask = { do: 'guess' | 'reveal' | 'resume'; play?: string; edition?: number; text?: string; again?: boolean };
@@ -70,6 +70,10 @@ export async function act(ask: Ask): Promise<View | null> {
   if (ask.do === 'resume' && !p) return null;
   const e = await lists(Number(p?.edition ?? ask.edition));
   if (!e) return null;
+  // 답이 새로 바뀐 퀴즈는 예전 자리에 맞춰 보여 줄 수 없으니 처음부터 푼다
+  if (p && ask.edition !== undefined && Number(p.edition) !== ask.edition) {
+    if (JSON.stringify((await lists(ask.edition))?.answers) !== JSON.stringify(e.answers)) return ask.do === 'resume' ? null : act({ ...ask, play: undefined });
+  }
   p ??= { id: crypto.randomUUID(), slug: e.slug, edition: Number(ask.edition), found: '[]', tips: '[]', tries: '[]', miss: 0, over: 0, counted: ask.again ? 0 : 1 };
   if (ask.do === 'resume' || Number(p.over)) return view(p, e.answers);
 
@@ -77,9 +81,10 @@ export async function act(ask: Ask): Promise<View | null> {
   const found: number[] = JSON.parse(p.found), tips: number[] = JSON.parse(p.tips), tries: { key: string; t: string; n: number }[] = JSON.parse(p.tries);
   if (ask.do === 'reveal') p.over = 1;
   else {
-    const raw = (ask.text ?? '').trim().slice(0, 30), all2 = [...e.answers, ...e.extras], hit = match(all2, raw);
+    const raw = (ask.text ?? '').trim().slice(0, 30), all2 = [...e.answers, ...e.extras], hit = match(all2, raw, e.answers.length, e.question);
     const key = hit < 0 ? norm(raw) : norm(all2[hit][0]);
     if (!key) return view(p, e.answers, '답을 적어 주세요');
+    if (hit === VAGUE) return view(p, e.answers, '조금 더 자세히 적어 주세요');
     if (tries.some((t) => t.key === key)) return view(p, e.answers, '이미 적은 답이에요');
     const n = hit < 0 ? 0 : all2[hit][1], name = hit < 0 ? raw : all2[hit][0];
     if (n) message = `AI ${n}개가 말했어요`;
