@@ -6,6 +6,7 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '@fontsource/nanum-pen-script/400.css';
 import './site.css';
 import './parts.css';
+import './next.css';
 import { Setup } from './setup';
 
 export const SITE = process.env.SITE_URL || 'http://localhost:3000';

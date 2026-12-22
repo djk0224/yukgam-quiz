@@ -78,7 +78,6 @@ a.nextq,a.nextq:hover{color:#ffffff}
 .pager .astryx-pagination-item{min-width:38px}
 .pager .astryx-pagination-item:is([data-first],[data-last]){margin:0 2px}
 .faq .astryx-collapsible-trigger{min-height:76px;font-size:18px}
-.result .acts .nextq{flex:none;width:100%;height:50px;border-radius:16px}
 .mine.crowd{display:block}
 .mine.crowd ul{margin-top:2px}
 .field{min-height:640px}

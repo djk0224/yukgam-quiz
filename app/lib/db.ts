@@ -13,6 +13,9 @@ const TABLES = [
   `create table if not exists edition(id integer primary key autoincrement, slug text, week text, answers text, extras text, made text)`,
   `create table if not exists play(id text primary key, slug text, edition integer, found text, tips text, tries text, miss integer, over integer, counted integer, at text)`,
   `create table if not exists tally(slug text, key text, name text, hit integer, n integer, primary key(slug, key))`,
+  // 다섯 개는 말했는데 하나만 빼놓은 답. 답변 글에서도 안 나온 것만 넣는다. said: 그 AI가 말한 다른 답
+  `create table if not exists odd(slug text, name text, ai text, said text, week text, primary key(slug, name))`,
+  `create table if not exists day(day text primary key, slug text, name text, ai text, said text, week text)`,
   `create index if not exists quiz_pos on quiz(state, pos)`,
 ];
 
@@ -25,7 +28,8 @@ async function open() {
   await c.batch(TABLES, 'write');
   return c;
 }
-export const db = () => (g.quizDb ??= open());
+// 한 번 못 열었다고 계속 실패하지 않게, 다음에 다시 연다
+export const db = () => (g.quizDb ??= open().catch((e) => { g.quizDb = undefined; throw e; }));
 
 export const one = async <T>(sql: string, args: (string | number | null)[] = []) =>
   (await (await db()).execute({ sql, args })).rows[0] as unknown as T | undefined;

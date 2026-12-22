@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
@@ -9,10 +9,11 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { Pagination } from '@astryxdesign/core/Pagination';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import type { Card } from '@/lib/play';
+import type { Card, Find, Today as Day } from '@/lib/play';
 import { Foam } from '@/lib/foam';
 import { read, week } from '@/lib/record';
-import { norm } from '@/lib/rules';
+import { norm, page as source } from '@/lib/rules';
+import { Today } from './today';
 
 const NEW = 5, PER = 12, ALL = '전체';
 const FAQ = [
@@ -22,7 +23,7 @@ const FAQ = [
   ['내가 적은 답은 어디에 쓰이나요?', '몇 명이 같은 답을 적었는지 보여 줄 때만 써요. 이름이나 연락처는 받지 않아요.'],
 ];
 
-export function Home({ all }: { all: Card[] }) {
+export function Home({ all, day, finds }: { all: Card[]; day: Day | null; finds: Find[] }) {
   const router = useRouter(), params = useSearchParams();
   const cat = params.get('c') ?? ALL, sort = params.get('s') === 'hot' ? 'hot' : 'new', find = params.get('q') ?? '';
   const wall = useRef<HTMLElement>(null), foam = useRef<Foam | null>(null);
@@ -46,20 +47,27 @@ export function Home({ all }: { all: Card[] }) {
     set({ p: n > 1 ? String(n) : '' });
     requestAnimationFrame(() => { const el = document.getElementById('list')!, y = el.getBoundingClientRect().top; if (y < 72) window.scrollTo(0, y + window.scrollY - 88); });
   };
+  // 퀴즈가 늦게 열리면 기다리는 중이라고 알려 준다
+  const [slow, setSlow] = useState(false), timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const opening = (e: MouseEvent<HTMLElement>) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && (e.target as HTMLElement).closest('a[href^="/q/"]')) { clearTimeout(timer.current); timer.current = window.setTimeout(() => setSlow(true), 1200); } };
   const first = all.find((q) => !solved[q.slug]) ?? all[0];
 
   return (
-    <main className="sheet home">
+    <main className="sheet home" onClickCapture={opening}>
+      {slow && <p className="wait" role="status">퀴즈를 여는 중이에요</p>}
       <div className="hd">
         <img className="logo" src="/logo.png" width={866} height={240} alt="육감퀴즈" />
-        <nav className="menu" aria-label="메뉴"><a href="#new">새 퀴즈</a><a href="#all">퀴즈 고르기</a><a href="#how">푸는 법</a><a href="#faq">자주 묻는 질문</a></nav>
+        <nav className="menu" aria-label="메뉴"><a href={day ? '#today' : '#new'}>{day ? '오늘의 한 문제' : '새 퀴즈'}</a><a href="#all">퀴즈 고르기</a><a href="#how">푸는 법</a><a href="#faq">자주 묻는 질문</a></nav>
         {first && <Link className="go" href={`/q/${first.slug}`}>퀴즈 풀기</Link>}
       </div>
       <section className="hero" id="new">
         <div className="ask">
           <h1>AI <span className="six"><span className="edge" aria-hidden="true" data-t="여섯 개" /><span className="hue">여섯 개</span></span>는 뭐라고 했을까?</h1>
-          <p className="sub">궁금한 질문을 터뜨리고, AI들이 많이 말한 답을 맞혀 보세요</p>
+          <p className="sub">AI 여섯 개에게 똑같이 물어본 답을, 친구와 맞혀 보는 퀴즈예요</p>
         </div>
+        {day && <Today key={day.day} d={day} />}
+        {!all.length && <p className="none">퀴즈를 준비하고 있어요. 조금 뒤에 다시 들러 주세요</p>}
         <section className="field" ref={wall} aria-label="새 퀴즈">
           {all.slice(0, NEW).map((q, i) => {
             const s = solved[q.slug];
@@ -75,7 +83,16 @@ export function Home({ all }: { all: Card[] }) {
         </section>
       </section>
 
-      <section className="sec" id="all" aria-label="퀴즈 고르기">
+      {finds.length > 0 && <section className="sec" id="finds" aria-label="이번 주에 찾은 사실">
+        <div className="in">
+          <div className="rise"><p className="eye">이번 주에 찾은 사실</p><h2>여섯 개의 답을 모아 보니 이랬어요</h2></div>
+          <ul className="finds">
+            {finds.map((f) => <li key={f.slug}><p className="fq">{f.question}</p><h3>{f.title}</h3><p className="why">{f.why}</p><div className="fa"><Link className="do" href={`/q/${f.slug}`}>{f.act}</Link><a className="link" href={source(f.slug)}>출처: GenRank.com</a></div></li>)}
+          </ul>
+        </div>
+      </section>}
+
+      <section className="sec gray" id="all" aria-label="퀴즈 고르기">
         <div className="in">
           <div className="lead rise"><p className="eye">퀴즈 고르기</p><h2>궁금한 질문부터<br />하나씩 풀어 보세요</h2><p>여행지부터 웹툰까지, 매주 새 퀴즈가 올라와요</p></div>
           <nav className="cats" aria-label="주제 고르기">
@@ -104,7 +121,7 @@ export function Home({ all }: { all: Card[] }) {
         </div>
       </section>
 
-      <section className="sec gray" id="how" aria-label="푸는 법">
+      <section className="sec" id="how" aria-label="푸는 법">
         <div className="in">
           <div className="rise"><p className="eye">푸는 법</p><h2>세 번 빗나갈 때까지<br />마음껏 적어 보세요</h2></div>
           <ol className="steps">
@@ -115,7 +132,7 @@ export function Home({ all }: { all: Card[] }) {
         </div>
       </section>
 
-      <section className="sec" id="faq" aria-label="자주 묻는 질문">
+      <section className="sec gray" id="faq" aria-label="자주 묻는 질문">
         <div className="in">
           <div className="rise"><p className="eye">자주 묻는 질문</p><h2>이런 게 궁금하셨나요?</h2></div>
           <div className="faq">{FAQ.map(([q, a]) => <Collapsible key={q} trigger={q} defaultIsOpen={false}><p>{a}</p></Collapsible>)}</div>
@@ -123,7 +140,7 @@ export function Home({ all }: { all: Card[] }) {
       </section>
       <footer className="foot"><div className="in">
         <span className="who"><img src="/mark.png" width={212} height={256} alt="" />육감퀴즈</span>
-        {all[0] && <p>{week(all.map((q) => q.week).sort().at(-1)!)}의 AI 답변, 출처 <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>}
+        {all[0] && <p>{week(all.map((q) => q.week).sort().at(-1)!)}의 AI 답변, <a href="https://www.genrank.com/ko-kr">출처: GenRank.com</a></p>}
       </div></footer>
     </main>
   );

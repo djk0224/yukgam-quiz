@@ -1,12 +1,15 @@
 // 퀴즈 엔진. 쓰는 법:
 //   node engine/run.ts weekly [--budget 90] [--new 5]  새 주의 답을 받아 퀴즈를 갱신하고 새 퀴즈를 올린다
+//   node engine/run.ts refresh                         공개 중인 퀴즈의 답을 모두 다시 받는다
 //   node engine/run.ts review                          확인이 필요해 보류한 퀴즈 보기
 //   node engine/run.ts approve <slug>                  보류한 퀴즈 올리기
 //   node engine/run.ts off <slug>                      퀴즈 내리기
+//   node engine/run.ts today [<slug> <답>]            오늘의 한 문제 보기, 직접 정하기
 //   node engine/run.ts rebuild                         받아 둔 답으로 다시 만들기(이름 사전을 고친 뒤)
 //   node engine/run.ts import <answers.jsonl> [--count 40]  저장해 둔 답변으로 처음 채우기
 import { readFileSync } from 'node:fs';
 import { all, one, run } from '../lib/db.ts';
+import { kst, pickDay } from '../lib/day.ts';
 import { ai, brief, norm } from '../lib/rules.ts';
 import { build, type Built } from './build.ts';
 import * as api from './genrank.ts';
@@ -17,13 +20,16 @@ const opt = (name: string, d: number) => { const i = rest.indexOf('--' + name); 
 
 type Quiz = { slug: string; question: string; cat: string; state: string; pos: number; week: string; edition: number; issues: string };
 
+// 답변 글은 저장하지 않고, 받은 그 자리에서 확인할 때만 쓴다
+const texts = new Map<string, string>();
 async function save(raws: api.Raw[]) {
+  for (const r of raws) if (r.text) texts.set(r.slug + r.week + r.model, r.text);
   for (const r of raws)
     if (ai(r.model)) await run('insert or replace into raw values(?,?,?,?,?)', [r.slug, r.week, r.model, r.question, JSON.stringify(r.names)]);
 }
 async function load(slug: string): Promise<api.Raw[]> {
   const rows = await all<any>('select * from raw where slug=? and week=(select max(week) from raw where slug=?)', [slug, slug]);
-  return rows.map((r) => ({ ...r, names: JSON.parse(r.names) }));
+  return rows.map((r) => ({ ...r, names: JSON.parse(r.names), text: texts.get(r.slug + r.week + r.model) }));
 }
 /** 영어로만 적힌 거품 이름의 한글 표기를 GenRank에 물어보고 저장해 둔다 */
 async function known(raws: api.Raw[], cat: string, ask: boolean) {
@@ -33,7 +39,9 @@ async function known(raws: api.Raw[], cat: string, ask: boolean) {
   for (const name of build(raws, cat, got).latin) {
     const e = raws.flatMap((r) => r.names).find((e) => norm(e.name).startsWith(norm(name)));
     if (!e || got.has(e.id) || api.left < 5) continue;
-    const names = await api.aliases(e.id);
+    let names: string[];
+    // 이름 하나를 못 찾아도 나머지 퀴즈는 계속 만든다
+    try { names = await api.aliases(e.id); } catch (x) { if (x instanceof api.Quota) throw x; console.error(`이름을 찾지 못했어요: ${name}`, (x as Error).message); continue; }
     got.set(e.id, names);
     await run('insert or replace into alias values(?,?)', [e.id, JSON.stringify(names)]);
   }
@@ -60,6 +68,10 @@ async function make(slug: string, cat: string, { pos = 0, ask = false, force = f
     edition = Number((await run('insert into edition(slug,week,answers,extras,made) values(?,?,?,?,?)', [slug, week, A, X, new Date().toISOString()])).lastInsertRowid);
   if (old) await run('update quiz set question=?,title=?,cat=?,state=?,pos=?,edition=?,week=?,issues=null where slug=?', [question, brief(question), cat, old.state === 'off' ? 'off' : 'live', old.pos || pos, edition!, week, slug]);
   else await run('insert into quiz(slug,question,title,cat,state,pos,edition,week) values(?,?,?,?,?,?,?,?)', [slug, question, brief(question), cat, 'live', pos, edition!, week]);
+  // 글을 함께 받았으면 새로 찾고, 이름만 다시 정리하는 중이면 아직 맞는 것만 남긴다
+  const five = b.answers.filter((a) => a[1] === 5).map((a) => a[0]), read = raws.every((r) => r.text);
+  for (const o of await all<{ name: string }>('select name from odd where slug=?', [slug])) if (read || !five.includes(o.name)) await run('delete from odd where slug=? and name=?', [slug, o.name]);
+  if (read) for (const o of b.odd) await run('insert or replace into odd values(?,?,?,?,?)', [slug, o.name, o.ai, JSON.stringify(o.said), week]);
   console.log(`${old?.state === 'live' ? '갱신' : '새로'}  ${question}  ${line(b)}`);
   return 'live';
 }
@@ -132,6 +144,10 @@ async function weekly() {
 
 if (cmd === 'weekly') {
   try { await weekly(); } catch (e) { if (!(e instanceof api.Quota)) throw e; console.log(e.message + '. 다음에 이어서 해요'); }
+} else if (cmd === 'refresh') {
+  const live = await all<Quiz>("select * from quiz where state='live' order by pos desc"), week = await api.latestWeek();
+  for (let i = 0; i < live.length; i += 25) await save(await api.results(live.slice(i, i + 25).map((q) => q.slug)));
+  for (const q of live) if (await full(q.slug, week)) { await make(q.slug, q.cat, { ask: true }); await run('update quiz set checked=? where slug=?', [week, q.slug]); }
 } else if (cmd === 'review') {
   for (const q of await all<Quiz>("select * from quiz where issues is not null order by state")) {
     const raws = await load(q.slug), b = build(raws, q.cat, await known(raws, q.cat, false));
@@ -141,6 +157,16 @@ if (cmd === 'weekly') {
   const q = await one<Quiz>('select * from quiz where slug=?', [rest[0]]);
   if (!q) throw new Error('그런 퀴즈가 없어요');
   await make(q.slug, q.cat, { pos: q.pos || (await top()), force: true });
+} else if (cmd === 'today') {
+  const day = kst();
+  if (rest[1]) {
+    const o = await one<any>('select * from odd where slug=? and name=?', [rest[0], rest.slice(1).join(' ')]);
+    if (!o) throw new Error('하나만 빼놓은 답 가운데 그런 것이 없어요');
+    await run('insert or replace into day values(?,?,?,?,?,?)', [day, o.slug, o.name, o.ai, o.said, o.week]);
+  }
+  const t = await pickDay(day);
+  console.log(t ? `${day}  ${t.name} / ${t.ai}  (${t.slug})` : '낼 만한 문제가 아직 없어요');
+  console.log(`남은 문제 ${(await one<{ n: number }>('select count(*) n from odd o where not exists(select 1 from day d where d.slug=o.slug and d.name=o.name)'))!.n}개`);
 } else if (cmd === 'off') {
   await run("update quiz set state='off' where slug=?", [rest[0]]);
 } else if (cmd === 'rebuild') {
@@ -151,7 +177,7 @@ if (cmd === 'weekly') {
   const rows = readFileSync(rest[0], 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => !r.region && want.has(r.slug));
   const week = rows.map((r) => r.week).sort().at(-1);
   const good = rows.filter((r) => r.week === week);
-  await save(good.map((r) => ({ slug: r.slug, week: r.week, model: r.model, question: r.question, names: (r.entities ?? []).map((e: any) => ({ id: e.id, name: e.name })) })));
+  await save(good.map((r) => ({ slug: r.slug, week: r.week, model: r.model, question: r.question, text: r.text, names: (r.entities ?? []).map((e: any) => ({ id: e.id, name: e.name })) })));
   // 대기열의 앞이 가장 새 퀴즈가 되게 뒤에서부터 올린다
   for (const [s, c] of QUEUE.filter(([s]) => good.some((r) => r.slug === s)).slice(0, count).reverse()) await make(s, c, { pos: await top() });
-} else console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(0, 8).join('\n'));
+} else console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(0, 10).join('\n'));

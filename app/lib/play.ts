@@ -1,6 +1,7 @@
 import 'server-only';
-import { all, one, run } from './db';
-import { hint, match, norm, VAGUE, width, words, type Answer } from './rules';
+import { all, one, run } from './db.ts';
+import { kst, pickDay, type Day } from './day.ts';
+import { hint, josa, match, norm, VAGUE, width, words, type Answer } from './rules';
 
 export type Card = { slug: string; title: string; cat: string; size: number; players: number; week: string };
 /** 문제 화면에 보내는 것. 답은 없고 거품 크기를 정할 수만 있다 */
@@ -25,6 +26,42 @@ const JOIN = "from quiz q join edition e on e.id=q.edition where q.state='live'"
 const card = (r: QuizRow): Card => ({ slug: r.slug, title: r.title, cat: r.cat, size: JSON.parse(r.answers).length, players: Number(r.players), week: r.week });
 
 export const cards = async () => (await all<QuizRow>(`select q.*, e.answers ${JOIN} order by q.pos desc`)).map(card);
+
+/** 오늘의 한 문제. 정답은 고른 뒤에만 보낸다 */
+export type Today = { day: string; slug: string; name: string; question: string; week: string };
+export type Told = { day: string; pick: string; ai: string; said: string[] };
+export async function today(): Promise<Today | null> {
+  const d = await pickDay(kst());
+  if (!d) return null;
+  const q = await one<{ question: string }>('select question from quiz where slug=?', [d.slug]);
+  return { day: d.day, slug: d.slug, name: d.name, question: q!.question, week: d.week };
+}
+export async function tell(day: string, pick: string): Promise<Told | null> {
+  const d = await one<Day>('select * from day where day=?', [day]);
+  if (!d) return null;
+  // 한 줄에 들어갈 만큼만 보여 준다
+  const said: string[] = JSON.parse(d.said);
+  while (said.length > 1 && said.join(', ').length > 20) said.pop();
+  return { day, pick, ai: d.ai, said };
+}
+
+/** 이번 주에 찾은 사실. 답은 알려 주지 않는다 */
+export type Find = { slug: string; question: string; title: string; why: string; act: string };
+const KINDS = ['게임', '도시', '품종', '영화', '웹툰', '나라', '앱', '그룹', '밴드', '구단', '시장', '브랜드', '축제', '언어', '크리에이터', '페스티벌', '해수욕장', '단편소설', '미드', '프로그램', '사이트', '애니메이션', '테마파크', '시상식', '섬'];
+export async function finds(): Promise<Find[]> {
+  const rows = (await all<QuizRow & { extras: string }>(`select q.*, e.answers, e.extras ${JOIN} order by q.pos desc`)).map((r) => {
+    const a: Answer[] = JSON.parse(r.answers), kind = KINDS.map((k) => [r.question.lastIndexOf(k), k] as const).sort((x, y) => y[0] - x[0])[0];
+    return { slug: r.slug, question: r.question, kind: kind[0] < 0 ? '답' : kind[1], six: a.filter((x) => x[1] === 6).length, most: a[0][1], every: a.length + JSON.parse(r.extras).length };
+  });
+  type Row = (typeof rows)[number];
+  const top = Math.max(0, ...rows.map((r) => r.six)), used = new Set<string>(), out: Find[] = [];
+  // 새 퀴즈부터 찾아서, 새 퀴즈가 올라오는 주마다 사실도 바뀐다
+  const add = (ok: (r: Row) => boolean, say: (r: Row) => Omit<Find, 'slug' | 'question'>) => { const r = rows.find((r) => !used.has(r.slug) && ok(r)); if (r) { used.add(r.slug); out.push({ slug: r.slug, question: r.question, ...say(r) }); } };
+  add((r) => r.six === 1 && r.every >= 25, (r) => ({ title: `여섯 개가 모두 말한 ${josa(r.kind, '은', '는')} 딱 하나였어요`, why: `나온 ${josa(r.kind, '은', '는')} 모두 ${r.every}개인데, 의견이 다 모인 건 그 하나뿐이에요.`, act: `그 ${r.kind} 맞혀 보기` }));
+  add((r) => !r.six && r.every >= 25, (r) => ({ title: `여섯 개가 모두 고른 ${josa(r.kind, '은', '는')} 하나도 없었어요`, why: `모두 ${r.every}개가 나왔는데, 가장 많이 겹친 것도 AI ${r.most}개까지예요.`, act: `그 ${r.kind} 맞혀 보기` }));
+  add((r) => top > 1 && r.six === top, (r) => ({ title: `여섯 개가 입을 모은 ${josa(r.kind, '이', '가')} ${r.six}개나 있었어요`, why: '여섯 개의 답이 가장 많이 겹친 질문 가운데 하나예요.', act: `그 ${r.kind} 맞혀 보기` }));
+  return out;
+}
 
 export async function quiz(slug: string): Promise<Quiz | null> {
   const r = await one<QuizRow>(`select q.*, e.answers ${JOIN} and q.slug=?`, [slug]);

@@ -13,6 +13,15 @@ export const ai = (model: string) =>
   : model === 'serpapi/google-ai-overview' ? '구글 AI 개요'
   : null;
 
+export const SIX = ['ChatGPT', 'Claude', 'Gemini', '네이버 AI 브리핑', '네이버 AI탭', '구글 AI 개요'];
+export const page = (slug: string) => `https://www.genrank.com/ko-kr/q/${slug}`;
+
+/** 낱말 끝소리에 맞는 조사를 붙인다: josa('카카오톡', '을', '를') */
+export const josa = (word: string, yes: string, no: string) => {
+  const c = word.replace(/[^0-9A-Za-z가-힣]/g, '').at(-1) ?? '', n = c.charCodeAt(0) - 44032;
+  return word + ((n >= 0 && n < 11172 ? n % 28 > 0 : /[013678lmnrLMNR]/.test(c)) ? yes : no);
+};
+
 export const norm = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
 
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -45,7 +54,7 @@ const V = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
 const LIKE: Record<string, string> = { ㄲ: 'ㅋ', ㄸ: 'ㅌ', ㅃ: 'ㅍ', ㅆ: 'ㅅ', ㅉ: 'ㅊ', ㅐ: 'ㅔ', ㅒ: 'ㅔ', ㅖ: 'ㅔ', ㅙ: 'ㅚ', ㅞ: 'ㅚ', ㅟ: 'ㅣ', ㅢ: 'ㅣ' };
 const SOFT: Record<string, string> = { ㅑ: 'ㅏ', ㅕ: 'ㅓ', ㅛ: 'ㅗ', ㅠ: 'ㅜ' };
 /** '스코티쉬'와 '스코티시'처럼 소리가 거의 같은 표기를 하나로 본다. 글자 수는 그대로다 */
-const sound = (k: string) =>
+export const sound = (k: string) =>
   k.replace(/즈$/, '스').replace(/[가-힣]/g, (c) => {
     const n = c.charCodeAt(0) - 44032, a = CHO[Math.floor(n / 588)], b = V[Math.floor((n % 588) / 28)], end = n % 28;
     const x = LIKE[a] ?? a, y = LIKE[b] ?? ('ㅅㅈㅊ'.includes(x) ? SOFT[b] ?? b : b);

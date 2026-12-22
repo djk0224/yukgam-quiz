@@ -1,6 +1,6 @@
 // AI 여섯 개의 답을 퀴즈 하나로 바꾼다: 이름 합치기 → 걸러 내기 → 거품 고르기 → 이상한 점 찾기
 import { readFileSync } from 'node:fs';
-import { ai, common, norm, type Answer } from '../lib/rules.ts';
+import { ai, common, norm, sound, type Answer } from '../lib/rules.ts';
 import type { Raw } from './genrank.ts';
 
 type Names = Record<string, Record<string, string[]>>;
@@ -9,7 +9,9 @@ export const NAMES: Names = JSON.parse(readFileSync(new URL('./names.json', impo
 // 답이 아닌데 이름으로 뽑힌 것. '*'는 모든 질문에서 뺀다
 const DROP: Record<string, string[]> = JSON.parse(readFileSync(new URL('./drop.json', import.meta.url), 'utf8'));
 
-export type Built = { answers: Answer[]; extras: Answer[]; issues: string[]; fit: boolean; latin: string[] };
+export type Built = { answers: Answer[]; extras: Answer[]; issues: string[]; fit: boolean; latin: string[]; odd: Odd[] };
+/** 다섯 개는 말했는데 하나만 빼놓은 답 */
+export type Odd = { name: string; ai: string; said: string[] };
 
 const plain = (s: string) => s.replace(/\s*[（(][^)）]*[)）]\s*$/, '').replace(/^[〈《<'"‘“「『]+|[〉》>'"’”」』]+$/g, '').trim();
 const inside = (s: string) => [...s.matchAll(/[（(]([^)）]+)[)）]/g)].map((m) => m[1].split(/[,，/]/)[0].trim());
@@ -24,7 +26,7 @@ export function build(raws: Raw[], cat: string, known: Map<string, string[]> = n
 
   // 답 하나 = 말한 AI들 + 지금까지 나온 표기들
   const items = new Map<string, { by: Set<string>; also: Set<string> }>();
-  const seen = new Set<string>();
+  const seen = new Set<string>(), said = new Map<string, string[]>();
   for (const r of raws) {
     const who = ai(r.model);
     if (!who) continue;
@@ -40,6 +42,7 @@ export function build(raws: Raw[], cat: string, known: Map<string, string[]> = n
       name = back.get(norm(name))!;
       const it = items.get(name) ?? { by: new Set<string>(), also: new Set<string>() };
       it.by.add(who);
+      said.set(who, [...new Set([...(said.get(who) ?? []), name])]);
       for (const x of [e.name, base, ...inside(e.name).filter((x) => x.length > 1), ...other.slice(0, 12), ...((NAMES[slug]?.[name] ?? NAMES[cat]?.[name]) ?? [])]) it.also.add(norm(x));
       items.set(name, it);
     }
@@ -69,5 +72,15 @@ export function build(raws: Raw[], cat: string, known: Map<string, string[]> = n
   if (!fit) issues.push(`답이 잘 모이지 않아요: 거품 ${answers.length}개, 가장 많이 말한 AI ${answers[0]?.[1] ?? 0}개`);
   // 한글 표기를 GenRank에 물어볼 답
   const latin = answers.filter(([n]) => !hangul(n) && !sure(n)).map(([n]) => n);
-  return { answers, extras, issues, fit, latin };
+
+  // GenRank가 이름으로 뽑지 않았어도 글에는 나온 답이 있다. 받은 글에서 한 번 더 찾아 정말 없을 때만 남긴다
+  const odd: Odd[] = [];
+  if (seen.size === 6) for (const [name, n, also] of answers) if (n === 5) {
+    const who = [...seen].find((w) => !said.get(w)?.includes(name))!, text = raws.find((r) => ai(r.model) === who)?.text ?? '', body = norm(text), rest = said.get(who) ?? [];
+    if (body.length < 80 || rest.length < 2) continue;
+    // '제주 흑돼지'처럼 첫 낱말만 적은 것도 말한 것으로 본다
+    const forms = [norm(name), ...also, norm(name.split(' ')[0])].filter((x) => x.length > 1);
+    if (!forms.some((x) => body.includes(x) || sound(body).includes(sound(x)))) odd.push({ name, ai: who, said: [...rest.filter(hangul), ...rest.filter((x) => !hangul(x))].slice(0, 3) });
+  }
+  return { answers, extras, issues, fit, latin, odd };
 }

@@ -40,7 +40,7 @@ export async function latestWeek(): Promise<string> {
   return done.map((r: any) => r.week_start as string).sort().at(-1)!;
 }
 
-export type Raw = { slug: string; week: string; model: string; question: string; names: { id: string; name: string }[] };
+export type Raw = { slug: string; week: string; model: string; question: string; names: { id: string; name: string }[]; text?: string };
 
 /** 질문 최대 50개의 답을 한 번에 받는다. 한도에서는 질문 수만큼 빠진다 */
 export async function results(slugs: string[]): Promise<Raw[]> {
@@ -51,12 +51,13 @@ export async function results(slugs: string[]): Promise<Raw[]> {
       week: a.week_start ?? r.week_start,
       model: a.model_id,
       question: r.question.text,
+      text: a.response_text ?? a.text ?? '',
       names: (a.entities ?? []).map((e: any) => ({ id: e.id, name: e.name })),
     })),
   );
 }
 
 export async function aliases(id: string): Promise<string[]> {
-  const body = await get(`/entities/${id}`);
+  const body = await get(`/entities/${id}`, { language: 'ko' });
   return body.entity?.aliases ?? [];
 }
