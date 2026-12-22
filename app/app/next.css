@@ -24,10 +24,10 @@ button.who1:active,.said{box-shadow:inset 3px 3px 7px rgba(48,104,142,.3),inset 
 .finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 0;padding:28px 0;list-style:none;background:#edf1f6;border-radius:24px;box-shadow:var(--up)}
 .finds li{display:flex;flex-direction:column;padding:0 32px}
 .finds li+li{border-left:1px solid #cbd8e3}
-.finds .fq{margin:0;font-size:16px;line-height:1.45;color:#55575f}
+.finds .fq{margin:0;text-align:center;text-wrap:balance;font-size:16px;line-height:1.45;color:#55575f}
 .finds h3{margin:4px 0 6px;font-size:21px;font-weight:700;line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
 .finds .why{margin:0 0 14px;font-size:16px;line-height:1.55;color:#3f434c}
-.fa{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;margin-top:auto}
+.fa{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 16px;margin-top:auto}
 .finds .link{font-size:15px}
 .do{height:44px;padding:0 18px;font:600 16px/1.4 'Pretendard Variable',Pretendard,sans-serif;color:#17181d;background:#edf1f6;border:0;border-radius:22px;box-shadow:var(--up2);cursor:pointer}
 .do:hover{color:#1d3fd1}
