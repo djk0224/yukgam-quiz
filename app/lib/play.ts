@@ -86,6 +86,14 @@ async function people(slug: string, list: Answer[]): Promise<People> {
   };
 }
 
+/** 보고서에 쓰는, 사람들이 적은 답 전체. 욕설과 연락처는 뺀다 */
+export async function tallies(slug: string) {
+  const total = Number((await one<{ players: number }>('select players from quiz where slug=?', [slug]))?.players ?? 0);
+  const rows = await all<{ name: string; hit: number; n: number }>('select name,hit,n from tally where slug=? order by n desc, key limit 500', [slug]);
+  return { total, rows: rows.filter((r) => !RUDE.test(r.name)).map((r) => ({ name: r.name, hit: Number(r.hit), n: Number(r.n) })) };
+}
+export const answersOf = async (slug: string): Promise<Answer[]> => JSON.parse((await one<QuizRow>(`select q.*, e.answers ${JOIN} and q.slug=?`, [slug]))?.answers ?? '[]');
+
 async function view(p: PlayRow, list: Answer[], message = ''): Promise<View> {
   const found: number[] = JSON.parse(p.found), tips: number[] = JSON.parse(p.tips), done = !!Number(p.over), shown: View['shown'] = {};
   list.forEach(([name], i) => {

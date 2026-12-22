@@ -9,4 +9,4 @@ export function write(change: (r: Record_) => void) {
   const r = read(); change(r);
   try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { /* 저장을 막아 둔 브라우저에서는 기록 없이 푼다 */ }
 }
-export const week = (w: string) => { const [y, m, d] = w.split('-').map(Number); return `${y}년 ${m}월 ${d}일 주`; };
+export { week } from './week';

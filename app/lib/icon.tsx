@@ -6,6 +6,7 @@ const PATHS: Record<string, string> = {
   네이버: 'M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845Z',
   구글: 'M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z',
 };
+export const Shape = ({ ai }: { ai: string }) => <path fill="currentColor" fillRule="evenodd" d={PATHS[ai.split(' ')[0]]} />;
 export const Icon = ({ ai }: { ai: string }) => (
   <svg viewBox={ai.startsWith('네이버') ? '-3 -3 30 30' : '0 0 24 24'} fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={PATHS[ai.split(' ')[0]]} /></svg>
 );

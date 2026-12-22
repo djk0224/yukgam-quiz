@@ -12,6 +12,7 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import type { Card, Find, Today as Day } from '@/lib/play';
 import { Foam } from '@/lib/foam';
 import { read, week } from '@/lib/record';
+import { GAME, GAME_TITLE } from '@/lib/report';
 import { norm, page as source } from '@/lib/rules';
 import { Today } from './today';
 
@@ -58,7 +59,7 @@ export function Home({ all, day, finds }: { all: Card[]; day: Day | null; finds:
       {slow && <p className="wait" role="status">퀴즈를 여는 중이에요</p>}
       <div className="hd">
         <img className="logo" src="/logo.png" width={866} height={240} alt="육감퀴즈" />
-        <nav className="menu" aria-label="메뉴"><a href={day ? '#today' : '#new'}>{day ? '오늘의 한 문제' : '새 퀴즈'}</a><a href="#all">퀴즈 고르기</a><a href="#how">푸는 법</a><a href="#faq">자주 묻는 질문</a></nav>
+        <nav className="menu" aria-label="메뉴"><a href={day ? '#today' : '#new'}>{day ? '오늘의 한 문제' : '새 퀴즈'}</a><a href="#all">퀴즈 고르기</a><a href="#how">푸는 법</a><a href="#faq">자주 묻는 질문</a><Link href="/reports">보고서</Link></nav>
         {first && <Link className="go" href={`/q/${first.slug}`}>퀴즈 풀기</Link>}
       </div>
       <section className="hero" id="new">
@@ -89,6 +90,7 @@ export function Home({ all, day, finds }: { all: Card[]; day: Day | null; finds:
           <ul className="finds">
             {finds.map((f) => <li key={f.slug}><p className="fq">{f.question}</p><h3>{f.title}</h3><p className="why">{f.why}</p><div className="fa"><Link className="do" href={`/q/${f.slug}`}>{f.act}</Link><a className="link" href={source(f.slug)}>출처: GenRank.com</a></div></li>)}
           </ul>
+          <Link className="rep" href={`/reports/${GAME}`}><span className="rk">보고서</span><b>{GAME_TITLE}</b><ChevronRight className="chev" size={20} strokeWidth={1.75} aria-hidden /></Link>
         </div>
       </section>}
 
@@ -141,6 +143,7 @@ export function Home({ all, day, finds }: { all: Card[]; day: Day | null; finds:
       <footer className="foot"><div className="in">
         <span className="who"><img src="/mark.png" width={212} height={256} alt="" />육감퀴즈</span>
         {all[0] && <p>{week(all.map((q) => q.week).sort().at(-1)!)}의 AI 답변, <a href="https://www.genrank.com/ko-kr">출처: GenRank.com</a></p>}
+        <p><Link href="/reports">보고서 모두 보기</Link></p>
       </div></footer>
     </main>
   );

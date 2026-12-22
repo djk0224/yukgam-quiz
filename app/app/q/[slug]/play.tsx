@@ -5,6 +5,7 @@ import type { Ask, Quiz, View } from '@/lib/play';
 import { Foam } from '@/lib/foam';
 import { read, week, write } from '@/lib/record';
 import { goals } from '@/lib/goal';
+import { GAME } from '@/lib/report';
 import { page } from '@/lib/rules';
 import { send, share } from '@/lib/send';
 
@@ -107,6 +108,7 @@ export function Play({ quiz: q, order }: { quiz: Quiz; order: { slug: string; ti
             {tries.length > 0 && <div className="mine"><span className="cap">내가 적은 답</span><ul className="pen">{tries.map((t, i) => <li key={i}><span className={t.n ? '' : 'miss'}>{t.t}</span></li>)}</ul></div>}
             {P && <div className="mine crowd"><span className="cap">{P.total}명이 풀었어요{P.also.length ? '. 거품에는 없지만 많이 적은 답' : ''}</span>{P.also.length > 0 && <ul className="pen">{P.also.map((t) => <li key={t.t}>{t.t} <small>{t.n}명</small></li>)}</ul>}</div>}
             {to && <div className="goal"><span className="cap">{to.label}</span><ul>{to.links.map((l) => <li key={l.href}><a href={l.href} target="_blank" rel="noopener">{l.name}</a></li>)}</ul></div>}
+            {q.slug === GAME && <div className="mine rline"><span className="cap">AI는 왜 이 게임들을 말했을까요?</span><Link className="link" href={`/reports/${GAME}`}>보고서 읽기</Link></div>}
             <div className="acts">
               {next && <Link className="main nextq" href={`/q/${next.slug}`}><span className="nx">다음 퀴즈</span><span className="nq">{next.title}</span></Link>}
               <button className="quiet" type="button" onClick={async () => setSent(await share(shareText, url))}>{sent === 'copied' ? '복사했어요' : '친구에게 보내기'}</button>

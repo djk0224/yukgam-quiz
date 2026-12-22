@@ -61,3 +61,12 @@ button.who1:active,.said{box-shadow:inset 3px 3px 7px rgba(48,104,142,.3),inset 
 .seek input{height:48px}
 .rows .astryx-list-item a{min-height:48px}
 @media (max-width:700px){.nextq .nx{font-size:13px}}
+/* 보고서로 가는 길 */
+.rep{display:flex;align-items:center;gap:6px 16px;margin:20px 0 0;padding:20px 32px;color:#17181d;text-decoration:none;background:#edf1f6;border-radius:24px;box-shadow:var(--up)}
+.rep b{flex:1 1 0;min-width:0;font-size:19px;font-weight:700;line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
+.rep:hover b{color:#1d3fd1}
+.rk{flex:none;font-size:16px;font-weight:600;color:#1d3fd1}
+.rline{align-items:center}
+@media (max-width:1100px){.menu{gap:24px}}
+@media (max-width:700px){.rep{flex-wrap:wrap;padding:16px 20px;border-radius:20px}.rk{flex:1 0 100%;font-size:15px}.rep b{font-size:17px}.result .rline a{display:inline-flex}}
+@media print{html,body{background:#ffffff !important}}

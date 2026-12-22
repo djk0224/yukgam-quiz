@@ -1,0 +1,619 @@
+{
+ "slug": "gaming-pc-best-general-2",
+ "other": "gaming-best-general-4",
+ "weeks": [
+  "2026-11-15",
+  "2026-11-22",
+  "2026-11-29",
+  "2026-12-06",
+  "2026-12-13",
+  "2026-12-20"
+ ],
+ "answers": 36,
+ "games": [
+  {
+   "name": "롤",
+   "find": "(?<!트)(?<!브)(?<!스크)롤(?!링|러|플|백|모델|케이크)|리그 ?오브 ?레전드|league of legends|\\blol\\b",
+   "weeks": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "ais": [],
+   "coop": 0
+  },
+  {
+   "name": "배틀그라운드",
+   "find": "배틀그라운드|배그|pubg",
+   "weeks": [
+    2,
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "ais": [],
+   "coop": 0
+  },
+  {
+   "name": "오버워치",
+   "find": "오버워치|overwatch",
+   "weeks": [
+    1,
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   "ais": [],
+   "coop": 0
+  },
+  {
+   "name": "발로란트",
+   "find": "발로란트|valorant",
+   "weeks": [
+    2,
+    1,
+    1,
+    0,
+    1,
+    1
+   ],
+   "ais": [
+    "Gemini"
+   ],
+   "coop": 0
+  },
+  {
+   "name": "마인크래프트",
+   "find": "마인크래프트|minecraft",
+   "weeks": [
+    1,
+    3,
+    2,
+    0,
+    0,
+    1
+   ],
+   "ais": [
+    "Claude"
+   ],
+   "coop": 0
+  },
+  {
+   "name": "잇 테이크 투",
+   "find": "잇 ?테이크 ?(투|2)|it takes two",
+   "weeks": [
+    5,
+    6,
+    6,
+    5,
+    6,
+    6
+   ],
+   "ais": [
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "네이버 AI 브리핑",
+    "네이버 AI탭",
+    "구글 AI 개요"
+   ],
+   "coop": 6
+  },
+  {
+   "name": "리썰 컴퍼니",
+   "find": "리썰|레설|lethal company",
+   "weeks": [
+    3,
+    3,
+    5,
+    4,
+    5,
+    5
+   ],
+   "ais": [
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "네이버 AI 브리핑",
+    "네이버 AI탭"
+   ],
+   "coop": 5
+  },
+  {
+   "name": "스타듀 밸리",
+   "find": "스타듀|stardew",
+   "weeks": [
+    3,
+    5,
+    3,
+    5,
+    4,
+    3
+   ],
+   "ais": [
+    "ChatGPT",
+    "Claude",
+    "네이버 AI 브리핑"
+   ],
+   "coop": 1
+  },
+  {
+   "name": "스플릿 픽션",
+   "find": "스플릿 ?픽션|split fiction",
+   "weeks": [
+    2,
+    3,
+    3,
+    4,
+    4,
+    3
+   ],
+   "ais": [
+    "Claude",
+    "네이버 AI탭",
+    "구글 AI 개요"
+   ],
+   "coop": 3
+  },
+  {
+   "name": "헬다이버즈 2",
+   "find": "헬다이버|helldivers",
+   "weeks": [
+    2,
+    1,
+    1,
+    3,
+    1,
+    3
+   ],
+   "ais": [
+    "Claude",
+    "Gemini",
+    "구글 AI 개요"
+   ],
+   "coop": 2
+  },
+  {
+   "name": "오버쿡드 2",
+   "find": "오버쿡|overcooked",
+   "weeks": [
+    3,
+    5,
+    3,
+    6,
+    5,
+    3
+   ],
+   "ais": [
+    "ChatGPT",
+    "네이버 AI 브리핑",
+    "네이버 AI탭"
+   ],
+   "coop": 1
+  },
+  {
+   "name": "팰월드",
+   "find": "팰월드|palworld",
+   "weeks": [
+    2,
+    2,
+    4,
+    2,
+    2,
+    3
+   ],
+   "ais": [
+    "Claude",
+    "네이버 AI탭",
+    "구글 AI 개요"
+   ],
+   "coop": 2
+  },
+  {
+   "name": "발헤임",
+   "find": "발헤임|발하이엠|valheim",
+   "weeks": [
+    2,
+    3,
+    2,
+    3,
+    5,
+    3
+   ],
+   "ais": [
+    "Claude",
+    "Gemini",
+    "네이버 AI 브리핑"
+   ],
+   "coop": 0
+  },
+  {
+   "name": "피크",
+   "find": "(?<![가-힣])피크(?![가-힣])|\\bpeak\\b",
+   "weeks": [
+    2,
+    2,
+    2,
+    1,
+    3,
+    2
+   ],
+   "ais": [
+    "Claude",
+    "구글 AI 개요"
+   ],
+   "coop": 2
+  },
+  {
+   "name": "딥 락 갤럭틱",
+   "find": "딥 ?락|deep rock",
+   "weeks": [
+    3,
+    1,
+    2,
+    3,
+    4,
+    2
+   ],
+   "ais": [
+    "ChatGPT",
+    "Claude"
+   ],
+   "coop": 1
+  },
+  {
+   "name": "포털 2",
+   "find": "포털 ?2|portal 2",
+   "weeks": [
+    3,
+    2,
+    3,
+    2,
+    2,
+    2
+   ],
+   "ais": [
+    "ChatGPT",
+    "네이버 AI 브리핑"
+   ],
+   "coop": 2
+  }
+ ],
+ "watch": [
+  5,
+  6,
+  4,
+  6,
+  6,
+  6
+ ],
+ "words": {
+  "coop": 283,
+  "versus": 26
+ },
+ "ais": [
+  {
+   "ai": "ChatGPT",
+   "first": "잇 테이크 투",
+   "games": 6,
+   "versus": 0,
+   "source": {
+    "host": "스팀 상점",
+    "n": 6,
+    "rest": 0
+   }
+  },
+  {
+   "ai": "Claude",
+   "first": "잇 테이크 투",
+   "games": 18,
+   "versus": 0,
+   "source": {
+    "host": "computergamingworld.eu",
+    "n": 1,
+    "rest": 2
+   }
+  },
+  {
+   "ai": "Gemini",
+   "first": "잇 테이크 투",
+   "games": 8,
+   "versus": 5,
+   "source": null
+  },
+  {
+   "ai": "네이버 AI 브리핑",
+   "first": "잇 테이크 투",
+   "games": 6,
+   "versus": 1,
+   "source": {
+    "host": "wish9.kr",
+    "n": 1,
+    "rest": 2
+   }
+  },
+  {
+   "ai": "네이버 AI탭",
+   "first": "스플릿 픽션",
+   "games": 6,
+   "versus": 1,
+   "source": {
+    "host": "네이버 블로그",
+    "n": 4,
+    "rest": 1
+   }
+  },
+  {
+   "ai": "구글 AI 개요",
+   "first": "잇 테이크 투",
+   "games": 9,
+   "versus": 2,
+   "source": {
+    "host": "네이버 블로그",
+    "n": 2,
+    "rest": 5
+   }
+  }
+ ],
+ "cited": {
+  "total": 112,
+  "again": [
+   {
+    "url": "https://wish9.kr/collections/with-friends",
+    "title": "친구와 같이 하기 좋은 스팀 게임 추천",
+    "host": "wish9.kr",
+    "weeks": 6,
+    "ais": [
+     "네이버 AI 브리핑"
+    ]
+   },
+   {
+    "url": "https://blog.naver.com/doublej_it/224457291135",
+    "title": "친구들과 하면 배꼽 잡는 스팀/PC 가성비 게임 추천 BEST 5! 혼자해도 꿀잼인 명작 모음",
+    "host": "네이버 블로그",
+    "weeks": 5,
+    "ais": [
+     "네이버 AI탭"
+    ]
+   },
+   {
+    "url": "https://store.steampowered.com/app/548430/Deep_Rock_Galactic/",
+    "title": "Save 70% on Deep Rock Galactic on Steam",
+    "host": "스팀 상점",
+    "weeks": 4,
+    "ais": [
+     "ChatGPT"
+    ]
+   },
+   {
+    "url": "https://www.atriarch.com/best-co-op-games-to-play-with-friends/",
+    "title": "12 Best Co-op Games to Play with Friends in November 2026: Tested & Ranked",
+    "host": "atriarch.com",
+    "weeks": 4,
+    "ais": [
+     "Claude"
+    ]
+   }
+  ],
+  "now": [
+   {
+    "url": "https://blog.naver.com/dayby_jnam/224505459068",
+    "title": "친구랑 둘이서 하기 좋은 2026 멀티·협동 PC 게임 추천 TOP 7 (스팀·프렌드 패스 총정리)",
+    "host": "네이버 블로그",
+    "weeks": 3,
+    "ais": [
+     "네이버 AI 브리핑",
+     "네이버 AI탭"
+    ]
+   },
+   {
+    "url": "https://blog.naver.com/doublej_it/224457291135",
+    "title": "친구들과 하면 배꼽 잡는 스팀/PC 가성비 게임 추천 BEST 5! 혼자해도 꿀잼인 명작 모음",
+    "host": "네이버 블로그",
+    "weeks": 5,
+    "ais": [
+     "네이버 AI탭"
+    ]
+   },
+   {
+    "url": "https://blog.naver.com/gorilla12-/224499786599",
+    "title": "친구 4명이서 하기 좋은 온라인 게임 추천 TOP 12! PC·모바일 협동게임부터 공포게임까지",
+    "host": "네이버 블로그",
+    "weeks": 3,
+    "ais": [
+     "네이버 AI탭"
+    ]
+   },
+   {
+    "url": "https://blog.naver.com/dingx2_blog/222203371758?viewType=pc",
+    "title": "친구들이랑 하기 좋은 스팀 게임 대량추천합니다. #게임추천#스팀협동게임 #내돈내산",
+    "host": "네이버 블로그",
+    "weeks": 1,
+    "ais": [
+     "구글 AI 개요"
+    ]
+   },
+   {
+    "url": "https://blog.naver.com/PostView.naver?blogId=at_mohumdam&logNo=224246273303",
+    "title": "스팀 멀티 게임 추천, 여섯가지! : 네이버 블로그",
+    "host": "네이버 블로그",
+    "weeks": 1,
+    "ais": [
+     "구글 AI 개요"
+    ]
+   },
+   {
+    "url": "https://blog.naver.com/wnssjqdl/224522654414",
+    "title": "스팀 겨울 할인 2인 협동 게임 추천! 잇 테이크 투 8,800원, 친구는 무료로 참여하는 방법",
+    "host": "네이버 블로그",
+    "weeks": 1,
+    "ais": [
+     "네이버 AI탭"
+    ]
+   },
+   {
+    "url": "https://www.reddit.com/r/ShouldIbuythisgame/comments/1t5q58u/lf_coopmultiplayer_games_to_play_with_gf_we_tried/?tl=ko",
+    "title": "여자친구랑 할 협동/멀티플레이 게임 추천 부탁해 (게임을 진짜 ... - Reddit",
+    "host": "레딧",
+    "weeks": 1,
+    "ais": [
+     "구글 AI 개요"
+    ]
+   },
+   {
+    "url": "https://store.steampowered.com/app/548430/Deep_Rock_Galactic/",
+    "title": "Save 70% on Deep Rock Galactic on Steam",
+    "host": "스팀 상점",
+    "weeks": 4,
+    "ais": [
+     "ChatGPT"
+    ]
+   },
+   {
+    "url": "https://store.steampowered.com/app/620/Portal_2/",
+    "title": "Portal 2 on Steam",
+    "host": "스팀 상점",
+    "weeks": 2,
+    "ais": [
+     "ChatGPT"
+    ]
+   },
+   {
+    "url": "https://store.steampowered.com/app/1426210/It_Takes_Two__Friends_Pass/",
+    "title": "It Takes Two on Steam",
+    "host": "스팀 상점",
+    "weeks": 1,
+    "ais": [
+     "ChatGPT"
+    ]
+   },
+   {
+    "url": "https://store.steampowered.com/app/728880/Overcooked_2",
+    "title": "Overcooked! 2 on Steam",
+    "host": "스팀 상점",
+    "weeks": 1,
+    "ais": [
+     "ChatGPT"
+    ]
+   },
+   {
+    "url": "https://store.steampowered.com/app/413150/Stardew_Valley/",
+    "title": "Stardew Valley on Steam",
+    "host": "스팀 상점",
+    "weeks": 1,
+    "ais": [
+     "ChatGPT"
+    ]
+   },
+   {
+    "url": "https://store.steampowered.com/app/1966720...Game?l=english",
+    "title": "Lethal Company on Steam",
+    "host": "스팀 상점",
+    "weeks": 1,
+    "ais": [
+     "ChatGPT"
+    ]
+   },
+   {
+    "url": "https://store.steampowered.com/tags/fr/Coop%20en%20ligne/?l=koreana",
+    "title": "온라인 협동 - Steam",
+    "host": "스팀 상점",
+    "weeks": 1,
+    "ais": [
+     "구글 AI 개요"
+    ]
+   },
+   {
+    "url": "https://www.wikitree.co.kr/articles/1184672",
+    "title": "뱀파이어 서바이버즈 개발사 폰클, 돌과 사람까지 던지는 4인 파티 게임 내놨다",
+    "host": "위키트리",
+    "weeks": 1,
+    "ais": [
+     "네이버 AI탭"
+    ]
+   },
+   {
+    "url": "https://quasarzone.com/bbs/qf_pcgame/views/467332",
+    "title": "친구랑 같이 할 만한 게임 추천 좀 해주세요~ > 스팀/PC게임 - 퀘이사존",
+    "host": "퀘이사존",
+    "weeks": 1,
+    "ais": [
+     "구글 AI 개요"
+    ]
+   },
+   {
+    "url": "https://www.atriarch.com/best-co-op-games-to-play-with-friends/",
+    "title": "12 Best Co-op Games to Play with Friends in November 2026: Tested & Ranked",
+    "host": "atriarch.com",
+    "weeks": 4,
+    "ais": [
+     "Claude"
+    ]
+   },
+   {
+    "url": "https://clip.dor.gg/ko/blog/couple-games-pc",
+    "title": "커플 게임 추천 PC 10선, 스팀부터 마인크래프트까지",
+    "host": "clip.dor.gg",
+    "weeks": 3,
+    "ais": [
+     "네이버 AI 브리핑"
+    ]
+   },
+   {
+    "url": "https://www.computergamingworld.eu/best-co-op-pc-games-2026/",
+    "title": "Best Co-Op PC Games 2026: 20 Games to Play With Friends",
+    "host": "computergamingworld.eu",
+    "weeks": 3,
+    "ais": [
+     "Claude"
+    ]
+   },
+   {
+    "url": "https://www.gamexgeek.com/best-co-op-pc-games-to-play-with-friends",
+    "title": "Best Co-Op PC Games to Play with Friends in 2026 - GameXGeek.com",
+    "host": "gamexgeek.com",
+    "weeks": 2,
+    "ais": [
+     "Claude"
+    ]
+   },
+   {
+    "url": "https://minimap.net/user/minimap_collection/collection/17350?l=kr",
+    "title": "2026년 친구와 함께하기 좋은 협동 게임 - Minimap",
+    "host": "Minimap",
+    "weeks": 1,
+    "ais": [
+     "구글 AI 개요"
+    ]
+   },
+   {
+    "url": "https://note.com/hikou_diary/n/n4db7cd6c999a?hl=ko",
+    "title": "[직접 플레이하고 엄선] 친구와 함께 즐거웠던 멀티플레이 게임 19선[Steam 인원수별] - note",
+    "host": "note.com",
+    "weeks": 1,
+    "ais": [
+     "구글 AI 개요"
+    ]
+   },
+   {
+    "url": "https://wish9.kr/collections/with-friends",
+    "title": "친구와 같이 하기 좋은 스팀 게임 추천",
+    "host": "wish9.kr",
+    "weeks": 6,
+    "ais": [
+     "네이버 AI 브리핑"
+    ]
+   }
+  ]
+ },
+ "people": 6,
+ "free": 5,
+ "coopTitles": 10
+}

@@ -45,6 +45,20 @@
 
 답을 보여 주는 곳마다 AI에게 언제 물어본 답인지 적고, 옆에 `출처: GenRank.com` 링크를 답니다. 링크를 누르면 그 질문의 AI 답변 원문을 읽을 수 있습니다.
 
+## 보고서
+**AI는 롤을 하는 게임이 아니라 보는 게임으로 추천합니다.** 같은 AI 여섯 개가 6주 동안 한 답변을 세어서 찾았습니다.
+
+| AI에게 물은 것 | 롤이 나온 답변 |
+|---|---|
+| 친구랑 같이 하기 좋은 PC 게임 ([원문](https://www.genrank.com/ko-kr/q/gaming-pc-best-general-2)) | 36개 중 1개 |
+| 챙겨 볼 만한 e스포츠 대회 ([원문](https://www.genrank.com/ko-kr/q/gaming-best-general-4)) | 36개 중 33개 |
+
+- **읽는 사람:** 대전 게임을 알리는 마케팅 담당자입니다. AI가 우리 게임을 왜 빼놓는지 알고 싶을 때 엽니다.
+- **읽고 나서 하는 일:** 매주 인용되는 글부터 열어 보는 순서가 7쪽에 있습니다. [PDF로 저장]을 누르면 그대로 회의에 가져갈 수 있습니다.
+- **퀴즈와 이어지는 점:** 30명이 풀면 사람들이 떠올린 답이 보고서에 더해집니다. 사람만 말한 답, 둘 다 말한 답, AI만 말한 답으로 나눠 보여 줍니다. 다른 질문도 30명이 풀면 1쪽 요약이 저절로 열립니다.
+
+보고서 목록은 [6gam.duckdns.org/reports](https://6gam.duckdns.org/reports)에 있습니다. 숫자는 [app/engine/report.ts](app/engine/report.ts)가 답변 원문에서 셉니다. 원문은 저장하지 않고 센 값만 남깁니다. "협동으로 알아들은 것으로 보인다"처럼 이유를 적은 문장은 답변을 읽고 추정한 것입니다.
+
 ## GenRank API를 쓰는 곳
 아래 경로 앞에는 모두 `https://www.genrank.com/api/v2`가 붙습니다. API를 부르는 코드는 [app/engine/genrank.ts](app/engine/genrank.ts)와 [app/engine/run.ts](app/engine/run.ts)에 있습니다.
 
@@ -52,6 +66,7 @@
 |---|---|
 | `GET /runs` | 측정이 끝난 가장 최근 주 찾기 |
 | `GET /questions/results` | 질문마다 AI 여섯 개가 말한 답 받기 |
+| `GET /questions/{질문}/results` | 보고서에 쓸 지난 여섯 주의 답변 받기 |
 | `GET /entities/{id}` | 영어로만 적힌 답의 한글 이름 찾기 |
 | `GET /categories/{분야}/questions` | 준비해 둔 질문이 떨어졌을 때 새 퀴즈로 쓸 질문 찾기 |
 
@@ -134,6 +149,7 @@ npm run quiz -- weekly
 | `npm run quiz -- weekly` | 새로 나온 답으로 퀴즈를 고치고, 새 퀴즈를 최대 5개 올리기 |
 | `npm run quiz -- today` | 오늘의 한 문제 보기 |
 | `npm run quiz -- refresh` | 공개 중인 퀴즈의 답을 모두 다시 받기 |
+| `node engine/report.ts` | 게임 보고서의 숫자를 답변 원문에서 다시 세기 |
 | `npm run quiz -- review` | 보류한 퀴즈 보기 |
 | `npm run quiz -- approve <주소>` | 보류한 퀴즈 올리기 |
 | `npm run quiz -- off <주소>` | 퀴즈 내리기 |
