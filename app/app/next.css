@@ -32,14 +32,13 @@ button.who1:active,.said{box-shadow:inset 3px 3px 7px rgba(48,104,142,.3),inset 
 .do{height:44px;padding:0 18px;font:600 16px/1.4 'Pretendard Variable',Pretendard,sans-serif;color:#17181d;background:#edf1f6;border:0;border-radius:22px;box-shadow:var(--up2);cursor:pointer}
 .do:hover{color:#1d3fd1}
 .do:active{box-shadow:var(--in)}
-.goal{display:flex;align-items:center;gap:6px 12px;margin:12px 0 0}
+.goal{display:flex;align-items:baseline;gap:6px 14px;margin:12px 0 0}
 .goal .cap{font-weight:600;color:#17181d}
-.goal ul{display:flex;flex-wrap:wrap;gap:16px 10px;min-width:0;height:44px;margin:0;padding:6px 6px 9px;list-style:none;overflow:hidden}
-.goal ul::-webkit-scrollbar{display:none}
+.goal ul{display:flex;flex-wrap:wrap;gap:10px;min-width:0;margin:0;padding:0;list-style:none}
 .goal a{display:inline-flex;align-items:center;height:44px;padding:0 16px;font-size:16px;font-weight:600;white-space:nowrap;text-decoration:none;color:#17181d;background:#d8edf8;border-radius:22px;box-shadow:var(--up2)}
 .goal a:hover{color:#1d3fd1}
 @media (max-width:1000px){.today{grid-template-columns:minmax(0,1fr);gap:12px;max-width:640px}.finds{grid-template-columns:minmax(0,1fr);padding:4px 24px}.finds li{padding:20px 0}.finds li+li{border-left:0;border-top:1px solid #cbd8e3}}
-@media (max-width:700px){.hero{padding-top:18px}.hero .sub{margin:2px 0 12px;font-size:16px}.today{gap:10px;padding:14px 16px 10px;border-radius:20px}.today h2{font-size:23px}.today .asked{font-size:15px}.six6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;order:2}.who1{height:46px;border-radius:14px}.today>div{display:contents}.today .txt{display:block}.then{order:3;justify-content:space-between;gap:0 8px;margin:0;font-size:14px}.then .link,.then .main{font-size:14px}.then .main{padding:0 13px}.wide{display:none}#finds{padding-top:48px;padding-bottom:56px}#finds h2{font-size:25px}.finds h3{font-size:20px}.goal{margin-top:4px}.goal ul{flex-wrap:nowrap;margin-right:-18px;padding:6px 18px 9px 6px;overflow-x:auto;scrollbar-width:none}.mine{align-items:center}.mine ul{flex-wrap:wrap;gap:0 12px;min-width:0;height:30px;overflow:hidden;font-size:22px;white-space:nowrap}.result .acts{flex-direction:row;gap:10px;margin-top:6px}.result .acts .nextq{flex:1 1 0;width:auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 16px}.nextq .nx{font-size:12px;line-height:1.3}.nextq .nq{max-width:100%;font-size:15px;line-height:1.35}.result .acts>.quiet{flex:none;width:auto;padding:0 14px;font-size:15px}}
+@media (max-width:700px){.hero{padding-top:18px}.hero .sub{margin:2px 0 12px;font-size:16px}.today{gap:10px;padding:14px 16px 10px;border-radius:20px}.today h2{font-size:23px}.today .asked{font-size:15px}.six6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;order:2}.who1{height:46px;border-radius:14px}.today>div{display:contents}.today .txt{display:block}.then{order:3;justify-content:space-between;gap:0 8px;margin:0;font-size:14px}.then .link,.then .main{font-size:14px}.then .main{padding:0 13px}.wide{display:none}#finds{padding-top:48px;padding-bottom:56px}#finds h2{font-size:25px}.finds h3{font-size:20px}.mine{align-items:center}.mine ul{flex-wrap:wrap;gap:0 12px;min-width:0;height:30px;overflow:hidden;font-size:22px;white-space:nowrap}.result .acts{flex-direction:row;gap:10px;margin-top:6px}.result .acts .nextq{flex:1 1 0;width:auto;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 16px}.nextq .nx{font-size:12px;line-height:1.3}.nextq .nq{max-width:100%;font-size:15px;line-height:1.35}.result .acts>.quiet{flex:none;width:auto;padding:0 14px;font-size:15px}}
 @media (max-width:385px){.today{padding-left:14px;padding-right:14px}.then .link,.then{font-size:13px;gap:0 6px}.then .main{padding:0 10px;font-size:13px}}
 /* 고른 뒤에도 판의 높이가 그대로이게, 질문과 정답을 같은 칸에 겹친다 */
 .today .txt{display:grid !important}
@@ -53,8 +52,7 @@ button.who1:active,.said{box-shadow:inset 3px 3px 7px rgba(48,104,142,.3),inset 
 .again{grid-column:auto;justify-self:auto}
 @media (max-width:350px){.who1{gap:6px;font-size:13px}.who1 svg{width:17px;height:17px}.then .link{font-size:12px}.then .main{padding:0 8px;font-size:12px}}
 /* 결과 판이 커진 만큼 자리를 줄여, PC에서도 스크롤 없이 한 화면에 들어오게 한다 */
-.goal ul{box-sizing:content-box;height:44px}
-@media (min-width:701px){.sheet:not(.short):has(.result){padding-bottom:12px}.sheet:not(.short):has(.result) .hd{margin-bottom:20px}.sheet:not(.short):has(.result) .wall{min-height:290px;margin:8px 0 12px}.result{padding:16px 28px 20px}.result .goal{margin-top:6px}.result .acts{margin-top:8px}.sheet>.dock .result{margin-bottom:10px}}
+@media (min-width:701px){.sheet:not(.short):has(.result){padding-bottom:12px}.sheet:not(.short):has(.result) .hd{margin-bottom:20px}.sheet:not(.short):has(.result) .wall{min-height:290px;margin:8px 0 12px}.result{padding:16px 28px 20px}.result .goal{margin-top:8px}.goal a{height:36px;padding:0 13px;font-size:15px}.result .acts{margin-top:14px}.sheet>.dock .result{margin-bottom:10px}}
 /* 엄지로 누르는 자리는 모두 44px 이상 */
 .gohome{display:inline-flex;align-items:center;min-height:44px}
 .sorts .astryx-segmented-control-item{height:44px}
@@ -70,3 +68,6 @@ button.who1:active,.said{box-shadow:inset 3px 3px 7px rgba(48,104,142,.3),inset 
 @media (max-width:1100px){.menu{gap:24px}}
 @media (max-width:700px){.rep{flex-wrap:wrap;padding:16px 20px;border-radius:20px}.rk{flex:1 0 100%;font-size:15px}.rep b{font-size:17px}.result .rline a{display:inline-flex}}
 @media print{html,body{background:#ffffff !important}}
+/* 다 푼 뒤 이어 볼 곳은 하나도 잘리지 않게 줄을 바꿔 모두 보여 준다 */
+@media (max-width:700px){.goal{flex-direction:column;align-items:stretch;gap:6px;margin-top:6px}.goal ul{gap:10px 8px}.goal a{padding:0 13px;font-size:15px}.result .acts{margin-top:16px}}
+@media (min-width:701px){.result .rline{margin-top:6px}.result .rline .link{min-height:28px}.result:has(.rline) .acts{margin-top:10px}.sheet:not(.short):has(.rline) .wall{min-height:272px}}
