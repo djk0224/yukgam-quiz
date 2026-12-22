@@ -1,0 +1,23 @@
+# 키와 이 PC에서만 쓰는 것
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+app/data/
+*.db
+*.jsonl
+/.probe/
+/.claude/
+
+# 공모전 준비 자료. 사이트를 돌리는 데 필요 없어서 올리지 않는다
+/design/
+/evidence/
+/ideas/
+/quiz-demo/
+/scripts/
+/docs/*.md
+/제작계획.md

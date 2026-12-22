@@ -1,0 +1,92 @@
+/* 화면 요소와 astryx 부품을 확정한 시안의 모양에 맞춘다 */
+:where(html:not([data-theme])){color-scheme:light}
+html{scroll-padding-top:72px}
+body{background:#e6f3f9;font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+a.q,a.go,a.nextq,.menu a{text-decoration:none}
+a.q{color:#17181d}
+/* 거품 자리가 정해지기 전에는 제목을 숨긴다 */
+a.q:not([style]){opacity:0}
+.menu a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:500;line-height:1.4;color:#17181d}
+.menu a:hover{color:#1d3fd1}
+a.go{display:inline-flex;align-items:center;box-sizing:border-box}
+a.go,a.go:hover{color:#ffffff}
+.hd>.logo{justify-self:start}
+.hero .ask{text-align:center}
+.field{min-height:420px}
+
+/* 문제 화면 */
+.head h1{margin:6px 0 0;font-size:clamp(28px,3.4vw,54px);font-weight:700;line-height:1.22;letter-spacing:-.03em;text-wrap:balance}
+.head .sub{margin:8px 0 0;font-size:17px;line-height:1.55;text-wrap:balance;color:#2f4550}
+.pill{margin:0}
+.pill input{flex:1 1 0;min-width:0;height:60px;padding:0 0 0 64px;text-align:center;font-size:38px;background:none;border:0;border-radius:0;outline:none}
+.pill button{flex:none;width:84px;height:50px;padding:0;font-size:17px;font-weight:700;color:#ffffff;background:#17181d;border:0;border-radius:16px;cursor:pointer}
+.say{font-size:16px;font-weight:500;line-height:1.4}
+.tries{margin:0;padding:0;list-style:none;font-size:32px;line-height:34px}
+.tries small,.mine small{font-size:.78em}
+.lives{display:inline-flex;align-items:center;font-size:15px;color:#2f4550;white-space:nowrap}
+.quit{min-width:44px;min-height:44px;padding:0;font-size:15px;color:#2f4550;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.quit:hover{color:#1d3fd1}
+.src{text-align:center;font-size:14px;line-height:1.55;color:#36505c}
+.src a{display:inline-block;padding:12px 4px;margin:-12px -4px}
+.short .src{display:none}
+.result .acts .nextq{box-sizing:border-box;height:56px;border-radius:18px}
+a.nextq,a.nextq:hover{color:#ffffff}
+.mine+.mine{margin-top:0}
+.sheet>.dock .result{margin-bottom:14px}
+
+/* 목록: astryx List */
+.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin:0;padding:0;overflow:hidden}
+.rows .astryx-list-item{box-sizing:border-box;min-height:72px;margin-bottom:-1px;padding:12px;border-radius:0;border-bottom:1px solid rgba(0,0,0,.08);--color-text-primary:#17181d;--color-text-secondary:#474747;word-break:keep-all}
+.rows .astryx-list-item:hover{border-radius:12px;border-color:transparent;background:#e5eaf1;box-shadow:var(--in)}
+.rows .astryx-list-item a{color:#17181d;text-decoration:none}
+.rows .astryx-list-item a>span:first-child{font-size:17px;font-weight:500;line-height:1.4;letter-spacing:-.01em;white-space:normal}
+.rows .astryx-list-item a>span:nth-child(2){font-size:14px;line-height:1.4;color:#474747}
+.rows .astryx-badge{height:26px;padding:0 10px;font-size:14px;font-weight:500;color:#003978;background:#b9d7ff;border-radius:13px}
+@media (max-width:1000px){.rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 정렬: SegmentedControl, 찾기: TextInput */
+.sorts.astryx-segmented-control{padding:4px;gap:2px;border-radius:14px;background:#e5eaf1;box-shadow:var(--in)}
+.sorts .astryx-segmented-control-item{height:40px;padding:0 16px;font-size:16px;color:#36505c;background:none;border-radius:10px;box-shadow:none}
+.sorts .astryx-segmented-control-item[data-selected]{font-weight:700;color:#17181d;background:#edf1f6;box-shadow:var(--up2)}
+.seek{width:280px;margin-left:auto}
+.seek .astryx-text-input{box-sizing:border-box;height:48px;padding:0 14px 0 20px;background:#e5eaf1;border:0;border-radius:24px;box-shadow:var(--in)}
+.seek .astryx-text-input:focus-within{outline:3px solid #1d3fd1;outline-offset:2px}
+.seek input{font-size:17px;color:#17181d;outline:none}
+.seek input::placeholder{color:#4b626d;opacity:1}
+.seek input::-webkit-search-cancel-button{display:none}
+
+/* 쪽 번호: Pagination */
+.pager{display:flex;justify-content:center;margin:32px 0 0}
+.pager .astryx-pagination-item{min-width:44px;height:44px;padding:0;font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;color:#55575f;background:none;border-radius:14px}
+.pager .astryx-pagination-item:hover{color:#17181d;background:#e3e8ef}
+.pager .astryx-pagination-item[data-selected]{font-weight:700;color:#1d3fd1;background:#e5eaf1;box-shadow:var(--in)}
+.pager .astryx-pagination-item:is([data-first],[data-last]){margin:0 8px;color:#17181d;background:#edf1f6;box-shadow:var(--up2)}
+.pager .astryx-pagination-item:is([data-first],[data-last]):is([aria-disabled=true],:disabled){color:#a3abb6;box-shadow:none}
+
+/* 자주 묻는 질문: Collapsible */
+.faq .astryx-collapsible{border-bottom:1px solid #c9d1db}
+.faq .astryx-collapsible-trigger{min-height:88px;padding:0;font-size:20px;font-weight:600;line-height:1.45;color:#17181d;background:none;border-radius:8px}
+.faq .astryx-collapsible-trigger:hover{color:#1d3fd1}
+.faq .astryx-collapsible-trigger .astryx-icon{font-size:22px;color:inherit}
+.steps{list-style:none}
+
+@media (max-width:700px){
+.rows{grid-template-columns:minmax(0,1fr)}
+.seek{width:100%;order:3}
+.sorts{margin-left:auto}
+.pager .astryx-pagination-item{min-width:38px}
+.pager .astryx-pagination-item:is([data-first],[data-last]){margin:0 2px}
+.faq .astryx-collapsible-trigger{min-height:76px;font-size:18px}
+.result .acts .nextq{flex:none;width:100%;height:50px;border-radius:16px}
+.mine.crowd{display:block}
+.mine.crowd ul{margin-top:2px}
+.field{min-height:640px}
+}
+/* 테두리용 글자가 검색 결과에 두 번 나오지 않게 한다 */
+.six .edge::before{content:attr(data-t)}
+/* 좁은 휴대폰: 하트만으로 기회를 알 수 있으니 "기회" 글자를 숨겨 안내가 한 줄에 들어가게 한다. 긴 안내가 두 줄이 돼도 입력 칸에 붙지 않게 띄운다 */
+@media (max-width:700px){.sheet:not(.short) .row{padding-top:6px}}
+@media (max-width:400px){.lives{font-size:0}.left{gap:12px}.say{margin-right:8px}}
+/* 더 좁으면 안내를 윗줄에 따로 둔다. 키보드가 올라온 낮은 화면(.short)에서는 거품 자리를 지키려고 그대로 둔다 */
+@media (max-width:350px){.sheet:not(.short) .sayside{flex:1 0 100%;text-align:center}.sheet:not(.short) .say{margin-right:0}.sheet:not(.short) .left{margin:0 auto}}
