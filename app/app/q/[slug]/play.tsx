@@ -35,14 +35,22 @@ export function Play({ quiz: q, order }: { quiz: Quiz; order: { slug: string; ti
     write((r) => { r.plays[q.slug] = x.play; if (x.done && !r.solved[q.slug]) r.solved[q.slug] = { got: x.found.length, of: size }; });
     if (x.done) setSolved(read().solved);
   }, [q.slug, size]);
+  const pen = useRef<HTMLInputElement>(null), typing = useRef(false);
   const send = async (body: Pick<Ask, 'do' | 'text'>) => {
     if (wait.current) return;
     wait.current = true;
-    try { take(await ask({ ...body, play: v?.play, edition: q.edition, again: !!read().solved[q.slug] })); if (body.text) setText(''); }
-    catch (e) { setMessage(e instanceof TypeError ? '인터넷 연결을 확인해 주세요' : (e as Error).message); }
+    // 응답을 기다리는 동안 다음 답을 적어도 지워지지 않게, 적은 칸은 보내자마자 비운다
+    if (body.text) setText('');
+    try { take(await ask({ ...body, play: v?.play, edition: q.edition, again: !!read().solved[q.slug] })); }
+    catch (e) { if (body.text) setText((t) => t || body.text!); setMessage(e instanceof TypeError ? '인터넷 연결을 확인해 주세요' : (e as Error).message); }
     finally { wait.current = false; }
   };
-  const submit = (e: FormEvent) => { e.preventDefault(); if (text.trim()) send({ do: 'guess', text }); };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const go = () => { const t = pen.current?.value ?? ''; if (t.trim()) send({ do: 'guess', text: t }); };
+    // 한글은 마지막 글자가 다 만들어진 뒤에 보낸다
+    if (typing.current) setTimeout(go, 30); else go();
+  };
   const again = () => { write((r) => { delete r.plays[q.slug]; }); setV(null); setText(''); setMessage(START); setSent(''); };
 
   const verdict = got === size ? `${got}개를 모두 맞혔어요` : got ? `${size}개 중 ${got}개를 맞혔어요` : '하나도 못 맞혔어요';
@@ -83,7 +91,7 @@ export function Play({ quiz: q, order }: { quiz: Quiz; order: { slug: string; ti
       <div className="dock">
         {!done && <>
           <form className="pill" onSubmit={submit}>
-            <input className="pen" aria-label="AI가 말했을 답" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" maxLength={30} placeholder="떠오르는 답 적기" value={text} onChange={(e) => setText(e.target.value)} />
+            <input ref={pen} onCompositionStart={() => { typing.current = true; }} onCompositionEnd={() => { typing.current = false; }} className="pen" aria-label="AI가 말했을 답" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" maxLength={30} placeholder="떠오르는 답 적기" value={text} onChange={(e) => setText(e.target.value)} />
             <button className="main" type="submit" onMouseDown={(e) => e.preventDefault()}>적기</button>
           </form>
           <div className="row">
