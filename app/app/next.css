@@ -55,3 +55,9 @@ button.who1:active,.said{box-shadow:inset 3px 3px 7px rgba(48,104,142,.3),inset 
 /* 결과 판이 커진 만큼 자리를 줄여, PC에서도 스크롤 없이 한 화면에 들어오게 한다 */
 .goal ul{box-sizing:content-box;height:44px}
 @media (min-width:701px){.sheet:not(.short):has(.result){padding-bottom:12px}.sheet:not(.short):has(.result) .hd{margin-bottom:20px}.sheet:not(.short):has(.result) .wall{min-height:290px;margin:8px 0 12px}.result{padding:16px 28px 20px}.result .goal{margin-top:6px}.result .acts{margin-top:8px}.sheet>.dock .result{margin-bottom:10px}}
+/* 엄지로 누르는 자리는 모두 44px 이상 */
+.gohome{display:inline-flex;align-items:center;min-height:44px}
+.sorts .astryx-segmented-control-item{height:44px}
+.seek input{height:48px}
+.rows .astryx-list-item a{min-height:48px}
+@media (max-width:700px){.nextq .nx{font-size:13px}}

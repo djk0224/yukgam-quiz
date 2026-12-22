@@ -20,4 +20,7 @@ app/data/
 /quiz-demo/
 /scripts/
 /docs/*.md
+!docs/phone.md
+!docs/errors.md
+!docs/data.md
 /제작계획.md
